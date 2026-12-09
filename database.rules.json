@@ -1,0 +1,206 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "userRoles": {
+      ".read": "(auth != null && !(root.child('deviceBindings/floodgate_01').val() === auth.uid) && (root.child('userRoles').child(auth.uid).child('role').val() === 'admin' || root.child('userRoles').child(auth.uid).child('role').val() === 'operator' || root.child('userRoles').child(auth.uid).child('role').val() === 'viewer')) && root.child('userRoles').child(auth.uid).child('role').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "(auth != null && !(root.child('deviceBindings/floodgate_01').val() === auth.uid) && (root.child('userRoles').child(auth.uid).child('role').val() === 'admin' || root.child('userRoles').child(auth.uid).child('role').val() === 'operator' || root.child('userRoles').child(auth.uid).child('role').val() === 'viewer')) && root.child('userRoles').child(auth.uid).child('role').val() === 'admin' && auth.uid !== $uid && root.child('deviceBindings/floodgate_01').val() !== $uid && (!data.exists() || data.child('role').val() !== 'admin') && (!newData.exists() || newData.child('role').val() !== 'admin')",
+        ".validate": "newData.hasChildren([\"role\"])",
+        "role": {
+          ".validate": "newData.val() === 'admin' || newData.val() === 'operator' || newData.val() === 'viewer'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "devices": {
+      "floodgate_01": {
+        ".read": "(auth != null && !(root.child('deviceBindings/floodgate_01').val() === auth.uid) && (root.child('userRoles').child(auth.uid).child('role').val() === 'admin' || root.child('userRoles').child(auth.uid).child('role').val() === 'operator' || root.child('userRoles').child(auth.uid).child('role').val() === 'viewer')) || (auth != null && root.child('deviceBindings/floodgate_01').val() === auth.uid)",
+        "status": {
+          ".write": "auth != null && root.child('deviceBindings/floodgate_01').val() === auth.uid && newData.exists()",
+          ".validate": "newData.hasChildren([\"gatePosition\",\"controlMode\",\"waterDetected\",\"waterLevelRaw\",\"confirmingSince\",\"sensorFault\",\"wifiConnected\",\"online\",\"lastSeen\"])",
+          "gatePosition": {
+            ".validate": "newData.val() === 'OPEN' || newData.val() === 'CLOSED' || newData.val() === 'UNKNOWN'"
+          },
+          "controlMode": {
+            ".validate": "newData.val() === 'AUTO' || newData.val() === 'MANUAL'"
+          },
+          "waterDetected": {
+            ".validate": "newData.isBoolean()"
+          },
+          "waterLevelRaw": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095 && newData.val() % 1 === 0"
+          },
+          "waterLevelPercent": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "confirmingSince": {
+            ".validate": "newData.val() === 0 || (newData.isNumber() && newData.val() > 0 && newData.val() <= now + 5000)"
+          },
+          "sensorFault": {
+            ".validate": "newData.isBoolean()"
+          },
+          "wifiConnected": {
+            ".validate": "newData.isBoolean()"
+          },
+          "online": {
+            ".validate": "newData.isBoolean()"
+          },
+          "lastSeen": {
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 5000"
+          },
+          "lastCommandId": {
+            ".validate": "newData.isString() && newData.val().length === 20"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "telemetry": {
+          "latest": {
+            ".write": "auth != null && root.child('deviceBindings/floodgate_01').val() === auth.uid && newData.exists()",
+            ".validate": "newData.hasChildren([\"raw\",\"timestamp\"])",
+            "raw": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095 && newData.val() % 1 === 0"
+            },
+            "percentage": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 5000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "history": {
+            ".indexOn": "timestamp",
+            "$id": {
+              ".write": "auth != null && root.child('deviceBindings/floodgate_01').val() === auth.uid && !data.exists() && newData.exists()",
+              ".validate": "newData.hasChildren([\"raw\",\"timestamp\"])",
+              "raw": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095 && newData.val() % 1 === 0"
+              },
+              "percentage": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "timestamp": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 5000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "commands": {
+          "pending": {
+            ".write": "(auth != null && !(root.child('deviceBindings/floodgate_01').val() === auth.uid) && (root.child('userRoles').child(auth.uid).child('role').val() === 'admin' || root.child('userRoles').child(auth.uid).child('role').val() === 'operator' || root.child('userRoles').child(auth.uid).child('role').val() === 'viewer')) && (root.child('userRoles').child(auth.uid).child('role').val() === 'admin' || root.child('userRoles').child(auth.uid).child('role').val() === 'operator') && newData.exists() && (!data.exists() || data.child('timestamp').val() <= now - 30000 || root.child('devices/floodgate_01/commands/acknowledgements').child(data.child('commandId').val()).exists()) && !root.child('devices/floodgate_01/commands/acknowledgements').child(newData.child('commandId').val()).exists() && (!data.exists() || data.child('commandId').val() !== newData.child('commandId').val()) && root.child('devices/floodgate_01/status').child('online').val() === true && root.child('devices/floodgate_01/status').child('wifiConnected').val() === true && root.child('devices/floodgate_01/status').child('lastSeen').val() > now - 20000",
+            ".validate": "newData.hasChildren([\"commandId\",\"action\",\"timestamp\",\"issuedBy\"])",
+            "commandId": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{20}$/)"
+            },
+            "action": {
+              ".validate": "newData.val() === 'OPEN' || newData.val() === 'CLOSE' || newData.val() === 'AUTO'"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber() && newData.val() >= now - 5000 && newData.val() <= now"
+            },
+            "issuedBy": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "acknowledgements": {
+            "$id": {
+              ".write": "auth != null && root.child('deviceBindings/floodgate_01').val() === auth.uid && !data.exists() && newData.exists() && root.child('devices/floodgate_01/commands/pending/commandId').val() === $id && newData.child('action').val() === root.child('devices/floodgate_01/commands/pending/action').val()",
+              ".validate": "newData.hasChildren([\"action\",\"result\",\"timestamp\"])",
+              "action": {
+                ".validate": "newData.val() === 'OPEN' || newData.val() === 'CLOSE' || newData.val() === 'AUTO'"
+              },
+              "result": {
+                ".validate": "newData.val() === 'APPLIED' || newData.val() === 'REJECTED' || newData.val() === 'FAILED'"
+              },
+              "timestamp": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 5000"
+              },
+              "detail": {
+                ".validate": "newData.isString() && newData.val().length <= 240"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "events": {
+          ".indexOn": "timestamp",
+          "$id": {
+            ".write": "auth != null && root.child('deviceBindings/floodgate_01').val() === auth.uid && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren([\"type\",\"message\",\"timestamp\"])",
+            "type": {
+              ".validate": "newData.val() === 'WATER_DETECTED' || newData.val() === 'AUTO_OPEN' || newData.val() === 'MANUAL_OPEN' || newData.val() === 'MANUAL_CLOSE' || newData.val() === 'MODE_CHANGED' || newData.val() === 'DEVICE_DISCONNECTED' || newData.val() === 'COMMAND_FAILED' || newData.val() === 'SENSOR_FAULT'"
+            },
+            "message": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 5000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "config": {
+          ".write": "(auth != null && !(root.child('deviceBindings/floodgate_01').val() === auth.uid) && (root.child('userRoles').child(auth.uid).child('role').val() === 'admin' || root.child('userRoles').child(auth.uid).child('role').val() === 'operator' || root.child('userRoles').child(auth.uid).child('role').val() === 'viewer')) && root.child('userRoles').child(auth.uid).child('role').val() === 'admin' && newData.exists()",
+          ".validate": "newData.hasChildren([\"thresholdRaw\",\"hysteresisRaw\",\"confirmationMs\",\"openAngle\",\"closedAngle\",\"buzzerEnabled\",\"buzzerMs\"]) && newData.child('openAngle').val() !== newData.child('closedAngle').val()",
+          "thresholdRaw": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4095 && newData.val() % 1 === 0"
+          },
+          "hysteresisRaw": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4095 && newData.val() % 1 === 0"
+          },
+          "confirmationMs": {
+            ".validate": "newData.isNumber() && newData.val() >= 100 && newData.val() <= 60000 && newData.val() % 1 === 0"
+          },
+          "openAngle": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 180 && newData.val() % 1 === 0"
+          },
+          "closedAngle": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 180 && newData.val() % 1 === 0"
+          },
+          "buzzerEnabled": {
+            ".validate": "newData.isBoolean()"
+          },
+          "buzzerMs": {
+            ".validate": "newData.isNumber() && newData.val() >= 50 && newData.val() <= 10000 && newData.val() % 1 === 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "diagnostics": {
+          "roundTrip": {
+            ".write": "auth != null && root.child('deviceBindings/floodgate_01').val() === auth.uid && newData.exists()",
+            ".validate": "newData.hasChildren([\"nonce\",\"timestamp\"])",
+            "nonce": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 5000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

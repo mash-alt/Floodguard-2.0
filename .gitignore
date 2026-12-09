@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+*-debug.log
+.npm-cache/
+.emulator-cache/
